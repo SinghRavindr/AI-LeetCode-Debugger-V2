@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "AI LeetCode Debugger",
+  "version": "1.0.0",
+  "description": "An AI-powered coding assistant for debugging and understanding LeetCode solutions.",
+
+  "permissions": [
+    "storage",
+    "activeTab",
+    "scripting"
+  ],
+
+  "host_permissions": [
+    "https://leetcode.com/*"
+  ],
+
+  "action": {
+    "default_popup": "index.html",
+    "default_title": "AI LeetCode Debugger"
+  },
+
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+
+  "content_scripts": [
+    {
+      "matches": [
+        "https://leetcode.com/problems/*"
+      ],
+      "js": ["contentScript.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
