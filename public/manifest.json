@@ -1,3 +1,4 @@
+
 {
   "manifest_version": 3,
   "name": "AI LeetCode Debugger",
@@ -27,7 +28,7 @@
   "content_scripts": [
     {
       "matches": [
-        "https://leetcode.com/problems/*"
+        "https://leetcode.com/*"
       ],
       "js": ["contentScript.js"],
       "run_at": "document_idle"
