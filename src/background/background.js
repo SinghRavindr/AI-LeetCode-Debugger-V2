@@ -32,13 +32,6 @@ const storageReady = initializeSecureStorage()
   });
 
 
-// Extension installation
-chrome.runtime.onInstalled.addListener(() => {
-
-  console.log("[AI Debugger] Extension installed.");
-
-});
-
 
 // Verify LeetCode content script sender
 function isLeetCodeSender(sender) {

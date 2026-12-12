@@ -26,11 +26,11 @@
 /* Responsive typography */
 .debugger-message,
 .debugger-composer {
-  --message-font: clamp(12px, calc(8.8px + 1cqw), 14px);
-  --code-font: clamp(11px, calc(7.8px + 1cqw), 13px);
-  --heading-font: clamp(15px, calc(11.8px + 1cqw), 17px);
-  --label-font: clamp(10px, calc(8px + 0.6cqw), 11px);
-  --message-padding: clamp(8px, 2.5cqw, 12px);
+  --message-font: clamp(11px, calc(8px + 0.8cqw), 12px);
+  --code-font: clamp(10px, calc(7px + 0.8cqw), 11px);
+  --heading-font: clamp(13px, calc(10px + 0.8cqw), 14px);
+  --label-font: 10px;
+  --message-padding: clamp(8px, 2cqw, 10px);
 
   font-size: var(--message-font);
 }

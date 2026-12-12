@@ -56,7 +56,6 @@ import debuggerStyles from "../styles/debugger.css?inline";
 
     root.render(createElement(DebuggerApp));
 
-    console.log("[AI Debugger] Shadow DOM application mounted");
   }
 
   // Remove the React application
@@ -99,12 +98,6 @@ import debuggerStyles from "../styles/debugger.css?inline";
       const currentSlug = getProblemSlug();
 
       if (currentURL !== previousURL) {
-
-        console.log(
-          "[AI Debugger] Navigation detected:",
-          currentURL
-        );
-
         previousURL = currentURL;
       }
 
@@ -123,8 +116,6 @@ import debuggerStyles from "../styles/debugger.css?inline";
 
   // Initialise the extension
   function init() {
-
-    console.log("[AI Debugger] Content script loaded");
 
     updateDebugger();
     monitorNavigation();
