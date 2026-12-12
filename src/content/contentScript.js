@@ -1,152 +1,119 @@
 
-import { isProblemPage } from "./contextExtractor.js";
-import { getCompleteContext } from "./contextManager.js";
+import { createElement } from "react";
+import { createRoot } from "react-dom/client";
+
+import DebuggerApp from "../components/DebuggerApp.jsx";
+import { isProblemPage, getProblemSlug } from "./contextExtractor.js";
+
+// Import compiled Tailwind CSS as a string
+import debuggerStyles from "../styles/debugger.css?inline";
 
 (() => {
 
-  const BUTTON_ID = "ai-debugger-button";
+  const ROOT_ID = "ai-debugger-root";
 
+  let root = null;
+  let host = null;
   let previousURL = window.location.href;
+  let previousSlug = getProblemSlug();
 
-  // Remove the debugger button
-  function removeDebuggerButton() {
-    const button = document.getElementById(BUTTON_ID);
+  // Mount the React application inside Shadow DOM
+  function mountDebugger() {
 
-    if (button) {
-      button.remove();
-    }
-  }
-
-  // Create the floating debugger button
-  function createDebuggerButton() {
-
-    // Prevent duplicate buttons
-    if (document.getElementById(BUTTON_ID)) {
+    if (host?.isConnected && root) {
       return;
     }
 
-    const button = document.createElement("button");
+    // Clean up any previous React application
+    unmountDebugger();
 
-    button.id = BUTTON_ID;
-    button.textContent = "AI Debugger";
+    // Create the shadow host
+    host = document.createElement("div");
+    host.id = ROOT_ID;
 
-    // Style the floating button
-    Object.assign(button.style, {
-      position: "fixed",
-      bottom: "24px",
-      right: "24px",
-      backgroundColor: "#2563eb",
-      color: "#ffffff",
-      padding: "12px 20px",
-      border: "none",
-      borderRadius: "10px",
-      fontSize: "14px",
-      fontWeight: "600",
-      cursor: "pointer",
-      zIndex: "99999",
-      boxShadow: "0 4px 12px rgba(0, 0, 0, 0.2)"
+    document.body.appendChild(host);
+
+    // Create the Shadow DOM
+    const shadowRoot = host.attachShadow({
+      mode: "open"
     });
 
-    // Handle debugger button clicks
-    button.addEventListener("click", async () => {
+    // Create and apply the isolated stylesheet
+    const stylesheet = new CSSStyleSheet();
 
-      const currentURL = window.location.href;
+    stylesheet.replaceSync(debuggerStyles);
 
-      try {
+    shadowRoot.adoptedStyleSheets = [stylesheet];
 
-        // Prevent repeated extraction requests
-        button.disabled = true;
-        button.textContent = "Extracting...";
+    // Create the React container
+    const container = document.createElement("div");
+    container.id = "debugger-app";
 
-        // Retrieve complete debugging context
-        const context = await getCompleteContext();
+    shadowRoot.appendChild(container);
 
-        if (window.location.href !== currentURL) {
-          return;
-        }
+    // Mount React inside the Shadow DOM
+    root = createRoot(container);
 
-        if (!context) {
-          alert("No LeetCode problem context available.");
-          return;
-        }
+    root.render(createElement(DebuggerApp));
 
-        // Display extracted information
-        console.log("[AI Debugger] Complete context:", context);
-        console.log("[AI Debugger] Source code:", context.code);
-        console.log("[AI Debugger] Language:", context.language);
-        console.log("[AI Debugger] Execution result:", context.testResult);
-
-        // Test background communication
-        const response = await chrome.runtime.sendMessage({
-          type: "PING"
-        });
-
-        if (window.location.href !== currentURL) {
-          return;
-        }
-
-        // Display extraction summary
-        alert(
-          `Problem: ${context.title}\n` +
-          `Difficulty: ${context.difficulty || "Unknown"}\n` +
-          `Slug: ${context.slug}\n` +
-          `Description extracted: ${context.description ? "Yes" : "No"}\n` +
-          `Constraints found: ${context.constraints.length}\n` +
-          `Examples found: ${context.examples.length}\n` +
-          `Language: ${context.language || "Unknown"}\n` +
-          `Code extracted: ${context.code !== null ? "Yes" : "No"}\n` +
-          `Code length: ${context.code?.length || 0} characters\n` +
-          `Verdict: ${context.testResult?.verdict || "Not available"}\n` +
-          `Input extracted: ${context.testResult?.input ? "Yes" : "No"}\n` +
-          `Actual output extracted: ${context.testResult?.actualOutput ? "Yes" : "No"}\n` +
-          `Expected output extracted: ${context.testResult?.expectedOutput ? "Yes" : "No"}\n\n` +
-          response.message
-        );
-
-      } catch (error) {
-
-        console.error("[AI Debugger] Error:", error);
-
-        if (error.message?.includes("Extension context invalidated")) {
-          alert("Extension updated. Please refresh the webpage.");
-        } else {
-          alert("Failed to retrieve debugging context.");
-        }
-
-      } finally {
-
-        // Restore button state
-        button.disabled = false;
-        button.textContent = "AI Debugger";
-
-      }
-    });
-
-    document.body.appendChild(button);
+    console.log("[AI Debugger] Shadow DOM application mounted");
   }
 
-  // Update debugger visibility
-  function updateDebugger() {
+  // Remove the React application
+  function unmountDebugger() {
 
-    if (isProblemPage()) {
-      createDebuggerButton();
-    } else {
-      removeDebuggerButton();
+    if (root) {
+      root.unmount();
+      root = null;
+    }
+
+    if (host) {
+      host.remove();
+      host = null;
     }
   }
 
-  // Monitor navigation between pages
+  // Control debugger visibility
+  function updateDebugger() {
+
+    if (isProblemPage()) {
+      mountDebugger();
+    } else {
+      unmountDebugger();
+    }
+  }
+
+  // Monitor navigation
   function monitorNavigation() {
 
-    setInterval(() => {
+    const interval = setInterval(() => {
+
+      // Stop the script if the extension is reloaded
+      if (!chrome.runtime?.id) {
+        clearInterval(interval);
+        unmountDebugger();
+        return;
+      }
 
       const currentURL = window.location.href;
+      const currentSlug = getProblemSlug();
 
       if (currentURL !== previousURL) {
 
-        console.log("[AI Debugger] Navigation detected:", currentURL);
+        console.log(
+          "[AI Debugger] Navigation detected:",
+          currentURL
+        );
 
         previousURL = currentURL;
+      }
+
+      // Reset React only when the actual problem changes
+      if (currentSlug !== previousSlug) {
+
+        previousSlug = currentSlug;
+
+        unmountDebugger();
       }
 
       updateDebugger();
@@ -154,7 +121,7 @@ import { getCompleteContext } from "./contextManager.js";
     }, 1000);
   }
 
-  // Initialise the content script
+  // Initialise the extension
   function init() {
 
     console.log("[AI Debugger] Content script loaded");

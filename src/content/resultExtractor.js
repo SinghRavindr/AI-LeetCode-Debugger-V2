@@ -44,7 +44,8 @@ function extractSection(text, heading) {
     "Error",
     "Runtime",
     "Memory",
-    "Last Executed Input"
+    "Last Executed Input",
+    "Contribute a testcase"
   ];
 
   const result = [];

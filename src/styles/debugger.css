@@ -1,0 +1,163 @@
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Reset inherited website styles */
+:host {
+  all: initial;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #f8fafc;
+  direction: ltr;
+}
+
+#debugger-app {
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Responsive chat container */
+.debugger-window {
+  container-type: inline-size;
+  container-name: debugger;
+}
+
+/* Responsive typography */
+.debugger-message,
+.debugger-composer {
+  --message-font: clamp(12px, calc(8.8px + 1cqw), 14px);
+  --code-font: clamp(11px, calc(7.8px + 1cqw), 13px);
+  --heading-font: clamp(15px, calc(11.8px + 1cqw), 17px);
+  --label-font: clamp(10px, calc(8px + 0.6cqw), 11px);
+  --message-padding: clamp(8px, 2.5cqw, 12px);
+
+  font-size: var(--message-font);
+}
+
+/* Message bubbles */
+.message-bubble {
+  padding: var(--message-padding);
+  font-size: var(--message-font);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.assistant-bubble {
+  flex: 1;
+  min-width: 0;
+}
+
+.user-bubble {
+  max-width: 80%;
+  min-width: 0;
+}
+
+/* Message avatar */
+.message-avatar {
+  padding: clamp(5px, 1.6cqw, 9px);
+}
+
+.message-avatar svg {
+  width: clamp(14px, 3.8cqw, 20px);
+  height: clamp(14px, 3.8cqw, 20px);
+}
+
+/* Message labels */
+.message-label {
+  font-size: var(--label-font);
+}
+
+/* Markdown formatting */
+.message-markdown {
+  font-size: var(--message-font);
+  line-height: 1.6;
+}
+
+.message-markdown h1 {
+  font-size: calc(var(--heading-font) + 2px);
+}
+
+.message-markdown h2 {
+  font-size: var(--heading-font);
+}
+
+.message-markdown h3 {
+  font-size: calc(var(--message-font) + 1px);
+}
+
+.message-markdown p,
+.message-markdown li {
+  font-size: inherit;
+}
+
+.message-markdown table {
+  font-size: var(--code-font);
+}
+
+.message-markdown code {
+  font-size: var(--code-font);
+}
+
+.debugger-code-block {
+  font-size: var(--code-font);
+}
+
+.debugger-code-block pre,
+.debugger-code-block pre code {
+  font-size: var(--code-font) !important;
+  line-height: 1.6 !important;
+}
+
+/* Responsive chat input */
+.debugger-textarea {
+  font-size: var(--message-font);
+  padding: clamp(8px, 2.5cqw, 14px);
+}
+
+.debugger-send-button {
+  padding: clamp(8px, 2.5cqw, 14px);
+}
+
+.debugger-send-button svg {
+  width: clamp(16px, 4.5cqw, 22px);
+  height: clamp(16px, 4.5cqw, 22px);
+}
+
+/* Compact spacing for narrow windows */
+@container debugger (max-width: 380px) {
+  .message-row {
+    gap: 5px;
+  }
+
+  .user-bubble {
+    max-width: 85%;
+  }
+
+  .debugger-scroll-area {
+    padding: 8px;
+  }
+
+  .debugger-footer {
+    padding: 8px;
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #1e293b;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #475569;
+  border-radius: 6px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #64748b;
+}
