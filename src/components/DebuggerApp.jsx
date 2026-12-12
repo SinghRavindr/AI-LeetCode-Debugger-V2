@@ -8,7 +8,7 @@ import {
 import { Bot } from "lucide-react";
 
 import ChatWindow from "./ChatWindow.jsx";
-import { DEBUG_MODES } from "./DebugModes.jsx";
+import { DEBUG_MODES } from "../constants/debugModes.js";
 import { getCompleteContext } from "../content/contextManager.js";
 
 // Temporary responses for frontend testing
