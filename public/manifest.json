@@ -12,7 +12,8 @@
   ],
 
   "host_permissions": [
-    "https://leetcode.com/*"
+    "https://leetcode.com/*",
+    "https://api.groq.com/*"
   ],
 
   "action": {
@@ -30,7 +31,9 @@
       "matches": [
         "https://leetcode.com/*"
       ],
-      "js": ["contentScript.js"],
+      "js": [
+        "contentScript.js"
+      ],
       "run_at": "document_idle"
     }
   ]

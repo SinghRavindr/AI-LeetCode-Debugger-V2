@@ -13,8 +13,6 @@ import DebugModes from "./DebugModes.jsx";
 import ChatMessages from "./ChatMessages.jsx";
 import ChatInput from "./ChatInput.jsx";
 
-const STORAGE_KEY = "debuggerWindowLayout";
-
 const MIN_WIDTH = 320;
 const MIN_HEIGHT = 300;
 const HEADER_HEIGHT = 64;
@@ -80,7 +78,8 @@ function ChatWindow({
   messages,
   sending,
   onSend,
-  onClear
+  onClear,
+  tokenUsage
 
 }) {
 
@@ -103,31 +102,58 @@ function ChatWindow({
     setLayout(boundedLayout);
   }
 
-  // Save window layout
+  // Save window layout through the background worker
   function saveLayout() {
 
-    chrome.storage.local.set({
-      [STORAGE_KEY]: layoutRef.current
-    }).catch(error => {
+    chrome.runtime.sendMessage({
 
-      console.warn(
-        "[AI Debugger] Layout save failed:",
-        error
-      );
+      type: "SAVE_WINDOW_LAYOUT",
+      layout: layoutRef.current
 
-    });
+    })
+
+      .then(response => {
+
+        if (!response?.success) {
+
+          throw new Error(
+            response?.message || "Unable to save layout."
+          );
+
+        }
+
+      })
+
+      .catch(error => {
+
+        console.warn(
+          "[AI Debugger] Layout save failed:",
+          error
+        );
+
+      });
   }
 
-  // Restore saved window layout
+  // Restore saved window layout through the background worker
   useEffect(() => {
 
     let active = true;
 
-    chrome.storage.local
-      .get(STORAGE_KEY)
-      .then(result => {
+    chrome.runtime.sendMessage({
+      type: "GET_WINDOW_LAYOUT"
+    })
 
-        const saved = result[STORAGE_KEY];
+      .then(response => {
+
+        if (!response?.success) {
+
+          throw new Error(
+            response?.message || "Unable to retrieve layout."
+          );
+
+        }
+
+        const saved = response.layout;
 
         if (
           active &&
@@ -146,6 +172,7 @@ function ChatWindow({
         }
 
       })
+
       .catch(error => {
 
         console.warn(
@@ -180,7 +207,12 @@ function ChatWindow({
     window.addEventListener("resize", handleResize);
 
     return () => {
-      window.removeEventListener("resize", handleResize);
+
+      window.removeEventListener(
+        "resize",
+        handleResize
+      );
+
     };
 
   }, [minimized]);
@@ -227,23 +259,31 @@ function ChatWindow({
     );
 
     interaction.current = {
+
       type,
       pointerId: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
       initialLayout: { ...layoutRef.current }
+
     };
   }
 
+  // Start dragging
   function handleDragStart(event) {
+
     startInteraction(event, "drag");
+
   }
 
+  // Start resizing
   function handleResizeStart(event) {
+
     startInteraction(event, "resize");
+
   }
 
-  // Update position and dimensions
+  // Update window position and dimensions
   function handlePointerMove(event) {
 
     const current = interaction.current;
@@ -263,9 +303,12 @@ function ChatWindow({
     if (current.type === "drag") {
 
       updateLayout({
+
         ...initial,
+
         x: initial.x + deltaX,
         y: initial.y + deltaY
+
       });
 
     } else {
@@ -277,23 +320,31 @@ function ChatWindow({
         window.innerHeight - initial.y;
 
       updateLayout({
+
         ...initial,
 
         width: Math.min(
+
           availableWidth,
+
           Math.max(
             MIN_WIDTH,
             initial.width + deltaX
           )
+
         ),
 
         height: Math.min(
+
           availableHeight,
+
           Math.max(
             MIN_HEIGHT,
             initial.height + deltaY
           )
+
         )
+
       });
 
     }
@@ -336,12 +387,15 @@ function ChatWindow({
       onLostPointerCapture={handlePointerEnd}
 
       style={{
+
         left: layout.x,
         top: layout.y,
         width: layout.width,
+
         height: minimized
           ? Math.min(HEADER_HEIGHT, window.innerHeight)
           : layout.height
+
       }}
 
       className="
@@ -351,6 +405,7 @@ function ChatWindow({
         rounded-2xl border border-slate-700
         bg-slate-900 shadow-2xl
       "
+
     >
 
       {/* Window header */}
@@ -397,8 +452,10 @@ function ChatWindow({
               <div className="flex flex-col items-center justify-center p-5">
 
                 <LoaderCircle
+
                   size={30}
                   className="mb-3 animate-spin text-indigo-400"
+
                 />
 
                 <p className="text-sm text-slate-300">
@@ -414,8 +471,10 @@ function ChatWindow({
               <div className="flex flex-col items-center justify-center p-5 text-center">
 
                 <AlertCircle
+
                   size={30}
                   className="mb-3 text-red-400"
+
                 />
 
                 <p className="text-sm text-red-400">
@@ -479,15 +538,49 @@ function ChatWindow({
 
             />
 
-            <div className="mt-2 pr-4 text-center">
+            
+            <div className="mt-2 pr-4">
 
-              <p className="text-[10px] text-slate-500">
+              <div className="flex flex-wrap items-center justify-between gap-1">
 
-                Demo mode · No AI API connected
+                <div className="flex items-center gap-1.5">
 
-              </p>
+                  <span className="h-1.5 w-1.5 rounded-full bg-indigo-400" />
+
+                  <span className="text-[10px] text-slate-400">
+
+                    GPT-OSS 120B · Groq
+
+                  </span>
+
+                </div>
+
+                <span
+
+                  className="text-[10px] text-slate-500"
+
+                  title={`Input tokens: ${
+                    tokenUsage?.inputTokens || 0
+                  } | Completion tokens: ${
+                    tokenUsage?.outputTokens || 0
+                  }`}
+
+                >
+
+                  {(tokenUsage?.totalTokens || 0).toLocaleString()} tokens
+
+                </span>
+
+              </div>
+
+              <div className="mt-1 text-center text-[10px] text-slate-500">
+
+                {tokenUsage?.requests || 0} successful AI requests
+
+              </div>
 
             </div>
+
 
           </footer>
 
